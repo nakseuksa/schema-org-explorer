@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schema.org 全量类型百科与使用指南</title>
+  <meta name="description" content="包含 Schema.org 全部 1,485 个类型、数据类型与枚举值的交互式单页百科，提供中英文说明、属性清单、继承关系与实时 JSON-LD / Microdata 代码生成。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主要内容</a>
+
+  <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="打开类型层级目录" aria-expanded="false" aria-controls="sidebar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="#Thing" class="brand" id="brand-home">
+        <span class="brand-mark" aria-hidden="true">{}</span>
+        <span class="brand-name">Schema.org</span>
+        <span class="brand-sub">全量类型百科</span>
+      </a>
+    </div>
+
+    <div class="topbar-search" role="search">
+      <label class="sr-only" for="global-search">搜索 Schema 类型、中文名称、说明或属性</label>
+      <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input
+        id="global-search"
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="搜索全部 1,485 个类型、中文名或属性（按 / 聚焦）"
+      >
+      <kbd class="search-kbd" aria-hidden="true">/</kbd>
+      <div class="search-dropdown" id="search-dropdown" hidden role="listbox" aria-label="快捷搜索结果"></div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="segmented" role="radiogroup" aria-label="视图切换">
+        <label class="segmented-item">
+          <input type="radio" name="app-mode" value="detail" checked>
+          <span>详情与用法</span>
+        </label>
+        <label class="segmented-item">
+          <input type="radio" name="app-mode" value="directory">
+          <span>全量索引表</span>
+        </label>
+      </div>
+
+      <button type="button" class="icon-btn theme-btn" id="theme-toggle" aria-label="切换深色与浅色主题" title="切换深色与浅色主题">
+        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+  <div class="workspace" id="workspace">
+    <aside class="sidebar" id="sidebar" aria-label="Schema.org 完整类型树">
+      <div class="sidebar-controls">
+        <div class="filter-row">
+          <label class="sr-only" for="filter-kind">按类型分类筛选</label>
+          <select id="filter-kind" class="select-control">
+            <option value="all">全部条目 (1,485)</option>
+            <option value="c">实体类型 (825)</option>
+            <option value="e">枚举类型 (96)</option>
+            <option value="m">枚举取值 (546)</option>
+            <option value="d">基础数据类型 (18)</option>
+          </select>
+
+          <label class="sr-only" for="filter-branch">按一级大类筛选</label>
+          <select id="filter-branch" class="select-control">
+            <option value="all">全部大类分支</option>
+            <option value="CreativeWork">CreativeWork 创作内容</option>
+            <option value="Organization">Organization 组织机构</option>
+            <option value="Place">Place 地点场所</option>
+            <option value="Person">Person 人物</option>
+            <option value="Product">Product 商品产品</option>
+            <option value="Event">Event 活动事件</option>
+            <option value="Action">Action 动作行为</option>
+            <option value="Intangible">Intangible 无形概念</option>
+            <option value="MedicalEntity">MedicalEntity 医疗健康</option>
+            <option value="BioChemEntity">BioChemEntity 生化实体</option>
+            <option value="Taxon">Taxon 生物分类</option>
+            <option value="DataType">DataType 数据类型</option>
+          </select>
+        </div>
+
+        <div class="sidebar-toolbar">
+          <div class="filter-ext-wrap">
+            <label class="sr-only" for="filter-part">按词表范围筛选</label>
+            <select id="filter-part" class="select-control select-compact">
+              <option value="all">全部词表</option>
+              <option value="core">Core 核心</option>
+              <option value="pending">Pending 候选</option>
+              <option value="health">Health 医疗</option>
+              <option value="bib">Bib 出版</option>
+              <option value="auto">Auto 汽车</option>
+            </select>
+          </div>
+          <div class="tree-actions">
+            <button type="button" class="text-btn" id="btn-expand-all" title="展开当前可见层级">展开</button>
+            <span class="dot-sep" aria-hidden="true">·</span>
+            <button type="button" class="text-btn" id="btn-collapse-all" title="折叠至一级大类">折叠</button>
+            <span class="dot-sep" aria-hidden="true">·</span>
+            <button type="button" class="text-btn" id="btn-locate-current" title="在树中定位当前选中类型">定位</button>
+          </div>
+        </div>
+
+        <div class="sidebar-status" id="sidebar-status" aria-live="polite"></div>
+      </div>
+
+      <nav class="tree-scroll" id="tree-container" aria-label="类型层级导航"></nav>
+    </aside>
+
+    <main class="main-pane" id="main-content" tabindex="-1">
+      <div id="detail-view" class="detail-sheet"></div>
+      <div id="directory-view" class="directory-sheet" hidden></div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./data/schema-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
