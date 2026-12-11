@@ -180,7 +180,7 @@
       id,
       idLow: id.toLowerCase(),
       zhLow: (t.zh || "").toLowerCase(),
-      descLow: ((t.zhDesc || "") + " " + (t.d || "")).toLowerCase(),
+      descLow: ((t.zhDesc || "") + " " + (t.dz || "") + " " + (t.d || "")).toLowerCase(),
       ownPropsLow: (t.op || []).join(" ").toLowerCase(),
     };
   });
@@ -197,13 +197,26 @@
       .replace(/'/g, "&#39;");
   }
 
+  function stripSchemaMarkup(raw) {
+    if (!raw) return "";
+    return String(raw)
+      .replace(/\[\[([A-Za-z0-9_]+)\]\]/g, "$1")
+      .replace(/\[([^\]]+)\]\((?:https?:\/\/|\/)[^\s)]+\)/g, "$1")
+      .replace(/`+/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
   function formatSchemaText(raw) {
     if (!raw) return "";
     let s = escapeHtml(raw);
-    // Markdown links [text](url)
+    // Markdown links [text](url) including relative /docs/... links
     s = s.replace(
-      /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
-      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+      /\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)/g,
+      (_, label, href) => {
+        const resolved = href.startsWith("/") ? `https://schema.org${href}` : href;
+        return `<a href="${resolved}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+      }
     );
     // Schema.org wiki links [[Term]]
     s = s.replace(/\[\[([A-Za-z0-9_]+)\]\]/g, (_, term) => {
@@ -212,7 +225,8 @@
       }
       return `<code>${term}</code>`;
     });
-    // Inline backtick code
+    // Triple or single backtick code spans
+    s = s.replace(/```([^`]+)```/g, "<code>$1</code>");
     s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
     return s;
   }
@@ -640,6 +654,7 @@
     codeFormat: "jsonld", // 'jsonld' | 'microdata'
     selectedBuilderProps: [],
     propScope: "all", // 'own' | 'all'
+    propLang: "both", // 'both' | 'zh'
     propFilter: "",
     dirOrder: "tree", // 'tree' | 'alpha'
     filterKind: "all",
@@ -912,6 +927,7 @@
         const p = PROPS[pname];
         return (
           pname.toLowerCase().includes(q) ||
+          (p.dz || "").toLowerCase().includes(q) ||
           (p.d || "").toLowerCase().includes(q) ||
           (p.r || []).some((r) => r.toLowerCase().includes(q))
         );
@@ -945,11 +961,18 @@
             .map((r) => `<a href="#${r}" data-type-link="${r}">${escapeHtml(r)}</a>`)
             .join(" / ");
           const partNote = p.part ? `<span class="ext-note">(${PART_LABELS[p.part] || p.part})</span>` : "";
+          const zhHtml = p.dz
+            ? `<div class="desc-zh">${formatSchemaText(p.dz)}</div>`
+            : "";
+          const enHtml =
+            !p.dz || state.propLang === "both"
+              ? `<div class="desc-en">${formatSchemaText(p.d)}</div>`
+              : "";
           return (
             `<tr>` +
             `<th scope="row">${escapeHtml(pname)}${partNote}</th>` +
             `<td class="range-cell">${rangesHtml || "Text"}</td>` +
-            `<td class="desc-cell">${formatSchemaText(p.d)}</td>` +
+            `<td class="desc-cell">${zhHtml}${enHtml}</td>` +
             `</tr>`
           );
         })
@@ -1112,7 +1135,7 @@
             `<a href="#${rid}" class="relation-item" data-type-link="${rid}">` +
             `<div class="relation-top"><span class="relation-code">${escapeHtml(rid)}</span><span class="relation-meta">${metaStr}</span></div>` +
             `<div class="relation-zh">${escapeHtml(rt.zh)}</div>` +
-            `<div class="relation-desc">${escapeHtml(rt.d || rt.zhDesc)}</div>` +
+            `<div class="relation-desc">${escapeHtml(stripSchemaMarkup(rt.dz) || rt.zhDesc || rt.d)}</div>` +
             `</a>`
           );
         })
@@ -1152,8 +1175,9 @@
         ${
           t.d
             ? `<div class="overview-en-box">
-                <p class="overview-en-label">Schema.org 官方原文定义</p>
-                <p class="overview-en-body">${formatSchemaText(t.d)}</p>
+                <p class="overview-en-label">Schema.org 官方说明</p>
+                ${t.dz ? `<p class="overview-official-zh">${formatSchemaText(t.dz)}</p>` : ""}
+                <p class="overview-official-en">${formatSchemaText(t.d)}</p>
               </div>`
             : ""
         }
@@ -1217,16 +1241,28 @@
           <div class="tab-panel-inner">
             <div class="props-toolbar">
               <label class="sr-only" for="prop-filter-input">筛选当前类型的属性</label>
-              <input id="prop-filter-input" class="props-search-input" type="search" placeholder="筛选属性名、值类型或说明..." value="${escapeHtml(state.propFilter)}">
-              <div class="segmented" role="radiogroup" aria-label="属性显示范围">
-                <label class="segmented-item">
-                  <input type="radio" name="prop-scope" value="all"${state.propScope === "all" ? " checked" : ""}>
-                  <span>全部属性 (${totalProps})</span>
-                </label>
-                <label class="segmented-item">
-                  <input type="radio" name="prop-scope" value="own"${state.propScope === "own" ? " checked" : ""}>
-                  <span>仅自有属性 (${ownPropCount})</span>
-                </label>
+              <input id="prop-filter-input" class="props-search-input" type="search" placeholder="筛选属性名、值类型或中英文说明..." value="${escapeHtml(state.propFilter)}">
+              <div class="props-toolbar-controls">
+                <div class="segmented" role="radiogroup" aria-label="官方说明语言">
+                  <label class="segmented-item">
+                    <input type="radio" name="prop-lang" value="both"${state.propLang === "both" ? " checked" : ""}>
+                    <span>中英对照</span>
+                  </label>
+                  <label class="segmented-item">
+                    <input type="radio" name="prop-lang" value="zh"${state.propLang === "zh" ? " checked" : ""}>
+                    <span>仅中文</span>
+                  </label>
+                </div>
+                <div class="segmented" role="radiogroup" aria-label="属性显示范围">
+                  <label class="segmented-item">
+                    <input type="radio" name="prop-scope" value="all"${state.propScope === "all" ? " checked" : ""}>
+                    <span>全部属性 (${totalProps})</span>
+                  </label>
+                  <label class="segmented-item">
+                    <input type="radio" name="prop-scope" value="own"${state.propScope === "own" ? " checked" : ""}>
+                    <span>仅自有属性 (${ownPropCount})</span>
+                  </label>
+                </div>
               </div>
             </div>
             <div id="props-tab-body"></div>
@@ -1379,6 +1415,12 @@
         renderPropertiesTabContent(typeId);
       });
     });
+    el.detailView.querySelectorAll('input[name="prop-lang"]').forEach((radio) => {
+      radio.addEventListener("change", (e) => {
+        state.propLang = e.target.value;
+        renderPropertiesTabContent(typeId);
+      });
+    });
   }
 
   /* =========================================================
@@ -1444,7 +1486,7 @@
                 `<span class="dir-zh">${escapeHtml(t.zh)}</span>` +
                 `</div>` +
                 `<div class="dir-desc-col">` +
-                `<span class="dir-desc">${escapeHtml(t.zhDesc)}</span>` +
+                `<span class="dir-desc">${escapeHtml(stripSchemaMarkup(t.dz) || t.zhDesc)}</span>` +
                 `<span class="dir-path">${escapeHtml(firstPath)}</span>` +
                 `</div>` +
                 `<div class="dir-meta-col">${propInfo}</div>` +
@@ -1527,7 +1569,7 @@
             `<span class="search-item-title"><span class="search-item-code">${escapeHtml(hit.id)}</span>` +
             `<span class="search-item-zh">${escapeHtml(t.zh)}</span></span>` +
             `<span class="search-item-kind">${KIND_LABELS[t.k]}</span>` +
-            `<span class="search-item-desc">${escapeHtml(t.zhDesc)}</span>` +
+            `<span class="search-item-desc">${escapeHtml(stripSchemaMarkup(t.dz) || t.zhDesc)}</span>` +
             `</button>`
           );
         })

@@ -743,16 +743,27 @@ html[data-theme="dark"] .icon-moon { display: none; }
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-muted);
-  margin: 0 0 6px;
+  margin: 0 0 8px;
 }
-.overview-en-body {
+.overview-official-zh {
   margin: 0;
   font-size: var(--text-body);
-  color: var(--text-secondary);
+  color: var(--text-primary);
   max-width: 74ch;
   white-space: pre-line;
 }
-.overview-en-body code {
+.overview-official-en {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  max-width: 78ch;
+  white-space: pre-line;
+}
+.overview-official-zh code,
+.overview-official-en code,
+.desc-cell code {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   background: var(--bg-subtle);
@@ -1096,6 +1107,12 @@ html[data-theme="dark"] .primary-btn {
   justify-content: space-between;
   gap: 10px;
 }
+.props-toolbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
 .props-search-input {
   flex: 1 1 240px;
   max-width: 360px;
@@ -1211,8 +1228,21 @@ html[data-theme="dark"] .primary-btn {
 }
 .desc-cell {
   color: var(--text-secondary);
-  min-width: 260px;
+  min-width: 280px;
   line-height: 1.55;
+}
+.desc-zh {
+  color: var(--text-primary);
+  white-space: pre-line;
+}
+.desc-en {
+  color: var(--text-muted);
+  margin-top: 5px;
+  white-space: pre-line;
+}
+.desc-zh + .desc-en {
+  padding-top: 5px;
+  border-top: 1px dashed var(--border);
 }
 .ext-note {
   color: var(--text-muted);

@@ -16,6 +16,7 @@ JSONLD_PATH = os.path.join(SCRATCH_DIR, "schemaorg-current-https.jsonld")
 FULL_HTML_PATH = os.path.join(SCRATCH_DIR, "full.html")
 OUT_DIR = "/home/wanghaichen/schema-org-explorer/data"
 OUT_JS_PATH = os.path.join(OUT_DIR, "schema-data.js")
+ZH_TRANS_PATH = os.path.join(OUT_DIR, "zh-translations.json")
 
 # High-value curated Chinese entries for core, popular, and SEO-critical Schema.org types
 CURATED_ZH = {
@@ -994,6 +995,11 @@ def build():
     with open(FULL_HTML_PATH, "r", encoding="utf-8") as f:
         full_html = f.read()
 
+    zh_trans = {}
+    if os.path.exists(ZH_TRANS_PATH):
+        with open(ZH_TRANS_PATH, "r", encoding="utf-8") as f:
+            zh_trans = json.load(f)
+
     graph = raw["@graph"]
     nodes = {}
     for n in graph:
@@ -1124,10 +1130,13 @@ def build():
         if not domains and not ranges:
             continue
 
+        p_desc = clean_comment(n.get("rdfs:comment", ""))
         p_obj = {
-            "d": clean_comment(n.get("rdfs:comment", "")),
+            "d": p_desc,
             "r": ranges,
         }
+        if p_desc and p_desc in zh_trans:
+            p_obj["dz"] = zh_trans[p_desc]
         ppart = normalize_part(n)
         if ppart:
             p_obj["part"] = ppart
@@ -1201,6 +1210,8 @@ def build():
             "zhDesc": zh_desc,
             "d": info["desc"],
         }
+        if info["desc"] and info["desc"] in zh_trans:
+            entry["dz"] = zh_trans[info["desc"]]
         if ch:
             entry["ch"] = ch
         if op:
